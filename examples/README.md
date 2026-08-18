@@ -135,6 +135,31 @@ uv run python examples/spike_strategy.py -e polymarket -m 12345 --spike-threshol
 
 **Warning:** This places REAL orders with REAL money.
 
+## tennis_live_state.py
+
+**Observe-only: Polymarket tennis market prices vs live match state, side by side.**
+
+Discovers open Polymarket tennis markets (Gamma `tennis` tag, read-only — no wallet credentials needed), polls the Live Tennis API for the matching in-play matches, and prints each market's prices next to the live scoreboard (sets, games, points, server, derived break point), flagging a divergence whenever the market favorite is not the current scoreboard leader. Places NO orders; a flagged divergence is a prompt for a human to look, not a trade signal.
+
+Vendor disclosure: contributed by the Live Tennis API team (livetennisapi.com), so judge accordingly. Uses the API's free keyed tier — live scores at 30 req/min and 100 req/day, so at the default 60s poll the daily quota lasts about 100 minutes; use `--interval 900` for all-day checks. Add to `.env`:
+
+```env
+# Live Tennis API (free key, no card: https://livetennisapi.com/subscribe/free)
+LIVETENNIS_API_KEY=...
+```
+
+**Usage:**
+```bash
+uv run python examples/tennis_live_state.py
+uv run python examples/tennis_live_state.py --tour atp --interval 900 --duration 120
+```
+
+**Options:**
+- `--interval`: Seconds between polls (default: 60; floor 60 to respect the free tier)
+- `--duration`: Auto-stop after N minutes (default: run until interrupted)
+- `--limit`: Max Polymarket tennis markets to scan (default: 200)
+- `--tour`: Only watch one tour (atp, wta, challenger, itf, juniors)
+
 ## Creating Custom Strategies
 
 Inherit from `Strategy` base class:
